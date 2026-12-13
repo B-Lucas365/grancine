@@ -1,0 +1,106 @@
+<div align="center">
+
+# GranCine
+
+**Compra de ingressos de cinema com escolha de poltrona dentro da sala, em 3D.**
+
+Projeto de portfólio: um cinema fictício com filmes reais em cartaz (API do TMDB), uma sala 3D procedural no navegador e um fluxo de compra completo, da poltrona ao ingresso com QR code.
+
+![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61dafb)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
+![Three.js](https://img.shields.io/badge/Three.js-000?logo=threedotjs&logoColor=white)
+![GSAP](https://img.shields.io/badge/GSAP-0ae448?logo=greensock&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-646cff?logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0f172a?logo=tailwindcss&logoColor=38bdf8)
+
+![Sala 3D do GranCine](docs/screenshots/02-sala.jpg)
+
+</div>
+
+## A ideia
+
+Escolher poltrona costuma ser uma grade de quadradinhos: você só descobre se o lugar é bom quando a luz apaga.
+No GranCine você escolhe **dentro da sala**: gira a câmera, vê a numeração e, com um clique, **senta na poltrona** para ver a tela exatamente de onde vai assistir.
+
+| | |
+|---|---|
+| ![Home com filmes em cartaz](docs/screenshots/01-home.jpg) | ![Vista da poltrona](docs/screenshots/03-vista-da-poltrona.jpg) |
+| **Em cartaz** com dados reais do TMDB: backdrops, logos, trailers, classificação indicativa brasileira. | **Vista da tela**: a câmera voa até a poltrona e mostra a sala em primeira pessoa. |
+| ![Bomboniere 3D](docs/screenshots/04-bomboniere.jpg) | ![Ingresso na tela do cinema](docs/screenshots/05-ingresso.jpg) |
+| **Bomboniere** com vitrine 3D: o balde muda de tamanho e os combos ganham copos. | **Confirmação**: as luzes da sala apagam e o ingresso com QR code aparece na tela. |
+
+## Funcionalidades
+
+- Filmes em cartaz e próximas estreias no Brasil via TMDB (pt-BR), com fallback para um catálogo de demonstração.
+- Sessões, salas e ocupação geradas de forma determinística por filme e horário.
+- Sala 3D: girar, zoom, numeração das poltronas, ocupadas x disponíveis, até 8 poltronas por compra.
+- Fluxo **Poltronas → Bomboniere → Pagamento → Ingresso**, com carrinho persistido na sessão.
+- Conta de demonstração (login simulado) e "Meus ingressos".
+- Transições entre telas com a View Transitions API.
+- Acessível: navegação por teclado, `aria-*` e respeito a `prefers-reduced-motion`.
+
+## Performance
+
+3D na web só encanta se for leve. As principais decisões:
+
+- **Sala 100% procedural**: nenhum modelo 3D ou HDRI baixado; o ambiente de reflexo é gerado com `Lightformer`.
+- **120 poltronas em 1 draw call**: as peças são unidas numa geometria e desenhadas com `InstancedMesh`.
+- **Raycast barato**: o clique testa uma malha invisível de caixas simples, não a poltrona detalhada.
+- **Sem re-render do React por quadro**: cores e animações são interpoladas no `useFrame`.
+- **Efeitos sem pós-processamento**: fachos de luz e brilho da tela são planos aditivos.
+- **Qualidade adaptativa**: `PerformanceMonitor` + `AdaptiveDpr` baixam a resolução se o FPS cair.
+- **Code splitting**: a home não baixa o three.js; o 3D só carrega ao entrar na sala.
+- **Token protegido**: a API do TMDB é chamada por um proxy (Vite em dev, função Edge na Vercel), então a chave nunca vai para o navegador.
+
+## Stack
+
+| Camada | Tecnologias |
+|---|---|
+| UI | React 19, TypeScript, Tailwind CSS v4, React Router |
+| 3D e animação | Three.js, React Three Fiber, drei, GSAP (+ ScrollTrigger) |
+| Estado e dados | Zustand (persistido), TanStack React Query, API do TMDB |
+| Build e deploy | Vite, oxlint, Vercel (SPA + Edge Function) |
+
+## Estrutura
+
+```
+api/tmdb/          Função Edge (Vercel) que repassa chamadas ao TMDB com o token do servidor
+src/
+  pages/           Telas: Home, Poltronas, Bomboniere, Pagamento, Confirmação, Meus ingressos
+  components/      UI compartilhada (layout, checkout, ingresso, conta)
+  three/           Cena 3D: sala, poltronas, tela, luzes, câmera, vitrine da bomboniere
+  data/            Catálogo, sessões e integração com o TMDB
+  store/           Estado global (compra e conta) com Zustand
+  lib/             Utilitários (formatação, animações de scroll)
+docs/screenshots/  Imagens do README
+```
+
+## Rodando localmente
+
+Requisitos: Node 20+ e pnpm.
+
+```bash
+pnpm install
+cp .env.example .env.local   # cole seu token do TMDB (opcional)
+pnpm dev
+```
+
+Sem `TMDB_TOKEN`, o site funciona com um catálogo fictício de demonstração.
+O token pode ser criado gratuitamente em [themoviedb.org/settings/api](https://www.themoviedb.org/settings/api).
+
+| Script | O que faz |
+|---|---|
+| `pnpm dev` | Servidor de desenvolvimento |
+| `pnpm build` | Checagem de tipos + build de produção |
+| `pnpm preview` | Serve o build localmente |
+| `pnpm lint` | Lint com oxlint |
+
+## Deploy
+
+O projeto está pronto para a Vercel: `vercel.json` configura as rotas da SPA e `api/tmdb` vira uma função Edge.
+Defina a variável de ambiente `TMDB_TOKEN` no projeto da Vercel.
+
+## Créditos
+
+Dados e imagens de filmes fornecidos pelo [TMDB](https://www.themoviedb.org/). Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.
+GranCine é um cinema fictício: nenhum pagamento é processado e nenhum dado pessoal é enviado a servidores.
