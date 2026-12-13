@@ -23,6 +23,8 @@ export interface Film {
   backdrop?: string
   /** fundo em resolução original, para o destaque da home */
   backdropHd?: string
+  /** imagem para a tela da sala 3D: cena do filme sem texto (título/logos) */
+  screen?: string
   /** logotipo do título em PNG transparente */
   logo?: string
   /** chave do vídeo no YouTube */

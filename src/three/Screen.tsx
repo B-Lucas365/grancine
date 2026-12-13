@@ -25,6 +25,7 @@ const fragment = /* glsl */ `
   uniform sampler2D uTitle;
   uniform sampler2D uImage;
   uniform float uHasImage;
+  uniform float uWaiting;
   uniform float uImageAspect;
   uniform vec3 uC1;
   uniform vec3 uC2;
@@ -70,11 +71,12 @@ const fragment = /* glsl */ `
       iuv.y *= uImageAspect / 2.39;
       iuv *= 0.94 - 0.03 * sin(t * 0.06);
       vec3 img = texture2D(uImage, iuv + 0.5).rgb;
-      img += (hash(uv * vec2(1931.0, 811.0) + fract(t * 7.0)) - 0.5) * 0.035;
-      film = img * (1.0 - 0.25 * length(c * vec2(0.35, 0.8)));
+      film = img * (1.0 - 0.08 * length(c * vec2(0.35, 0.8)));
+      flicker = 1.0;
     }
 
-    vec3 col = mix(idle, film * flicker, uPlay);
+    // filme com imagem ainda carregando: segura o letreiro em vez de mostrar a animação abstrata
+    vec3 col = mix(idle, film * flicker, uPlay * (1.0 - uWaiting));
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -102,6 +104,7 @@ export function Screen({ palette, caption, image }: Props) {
           uTitle: { value: title },
           uImage: { value: null as THREE.Texture | null },
           uHasImage: { value: 0 },
+          uWaiting: { value: 0 },
           uImageAspect: { value: 16 / 9 },
           uC1: { value: new THREE.Color(palette[0]) },
           uC2: { value: new THREE.Color(palette[1]) },
@@ -113,19 +116,35 @@ export function Screen({ palette, caption, image }: Props) {
   const uniforms = material.uniforms
   useEffect(() => () => material.dispose(), [material])
 
-  // carrega o backdrop sem bloquear a cena; se falhar, fica a animação procedural
+  // carrega a imagem do filme sem bloquear a cena; enquanto isso a tela mostra o letreiro.
+  // Se falhar, cai na animação procedural.
   useEffect(() => {
+    uniforms.uHasImage.value = 0
+    uniforms.uWaiting.value = image ? 1 : 0
     if (!image) return
     let tex: THREE.Texture | undefined
-    new THREE.TextureLoader().setCrossOrigin('anonymous').load(image.replace('https://image.tmdb.org', '/tmdb-img'), (t) => {
-      t.colorSpace = THREE.SRGBColorSpace
-      t.anisotropy = 4
-      tex = t
-      uniforms.uImage.value = t
-      uniforms.uImageAspect.value = t.image.width / t.image.height
-      uniforms.uHasImage.value = 1
-    })
-    return () => tex?.dispose()
+    let alive = true
+    new THREE.TextureLoader().setCrossOrigin('anonymous').load(
+      image.replace('https://image.tmdb.org', '/tmdb-img'),
+      (t) => {
+        if (!alive) return t.dispose()
+        t.colorSpace = THREE.SRGBColorSpace
+        t.anisotropy = 8
+        t.generateMipmaps = true
+        t.minFilter = THREE.LinearMipmapLinearFilter
+        tex = t
+        uniforms.uImage.value = t
+        uniforms.uImageAspect.value = t.image.width / t.image.height
+        uniforms.uHasImage.value = 1
+        uniforms.uWaiting.value = 0
+      },
+      undefined,
+      () => alive && (uniforms.uWaiting.value = 0),
+    )
+    return () => {
+      alive = false
+      tex?.dispose()
+    }
   }, [image, uniforms])
   useEffect(() => () => title.dispose(), [title])
 

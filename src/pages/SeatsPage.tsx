@@ -64,7 +64,7 @@ export default function SeatsPage() {
           occupied={occupied}
           selected={seats}
           palette={film.palette}
-          image={film.backdrop}
+          image={film.screen ?? film.backdrop}
           caption={`${film.title} · ${session.time}`}
           onSeatClick={onSeatClick}
         />

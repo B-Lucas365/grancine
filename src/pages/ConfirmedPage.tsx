@@ -58,7 +58,7 @@ export default function ConfirmedPage() {
           occupied={occupied}
           selected={booking.seats}
           palette={film.palette}
-          image={film.backdrop}
+          image={film.screen ?? film.backdrop}
           caption={`${film.title} · ${session.time}`}
           interactive={false}
         />

@@ -33,7 +33,10 @@ interface TmdbDetails extends TmdbMovie {
   credits?: { cast: { name: string }[]; crew: { job: string; name: string }[] }
   release_dates?: { results: { iso_3166_1: string; release_dates: { certification: string }[] }[] }
   videos?: { results: { key: string; site: string; type: string; iso_639_1: string; official: boolean }[] }
-  images?: { logos: { file_path: string; iso_639_1: string | null; aspect_ratio: number }[] }
+  images?: {
+    logos: { file_path: string; iso_639_1: string | null; aspect_ratio: number }[]
+    backdrops?: { file_path: string; iso_639_1: string | null; vote_average: number; width: number }[]
+  }
 }
 
 async function tmdb<T>(path: string, params: Record<string, string> = {}): Promise<T> {
@@ -56,6 +59,18 @@ function pickTrailer(d: Partial<TmdbDetails>) {
   const yt = d.videos?.results.filter((v) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser')) ?? []
   const score = (v: (typeof yt)[number]) => (v.iso_639_1 === 'pt' ? 4 : 0) + (v.type === 'Trailer' ? 2 : 0) + (v.official ? 1 : 0)
   return yt.sort((a, b) => score(b) - score(a))[0]?.key
+}
+
+/**
+ * Imagem para a tela da sala: prefere backdrops "sem idioma" (cena pura, sem título ou letreiro),
+ * os mais votados e em alta resolução. Sem nenhum, usa o backdrop padrão.
+ */
+function pickScreen(d: Partial<TmdbDetails>, fallback: string | null) {
+  const clean = (d.images?.backdrops ?? [])
+    .filter((b) => b.iso_639_1 === null && b.width >= 1280)
+    .sort((a, b) => b.vote_average - a.vote_average)[0]
+  const path = clean?.file_path ?? fallback
+  return path ? `${IMG}/w1280${path}` : undefined
 }
 
 /** Logotipo do título (PNG transparente), como nos apps de streaming. */
@@ -88,6 +103,7 @@ function toFilm(m: TmdbMovie | TmdbDetails, genreNames: Map<number, string>): Fi
     poster: m.poster_path ? `${IMG}/w500${m.poster_path}` : undefined,
     backdrop: m.backdrop_path ? `${IMG}/w1280${m.backdrop_path}` : undefined,
     backdropHd: m.backdrop_path ? `${IMG}/original${m.backdrop_path}` : undefined,
+    screen: pickScreen(d, m.backdrop_path),
     logo: pickLogo(d),
     trailer: pickTrailer(d),
     palette: paletteFor(id),
