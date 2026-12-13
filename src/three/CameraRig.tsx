@@ -9,7 +9,7 @@ type V = [number, number, number]
 
 const SHOTS = {
   intro: { pos: [0, 34, 13] as V, target: [0, 0, 12.6] as V },
-  overview: { pos: [0, 14.5, 28.5] as V, target: [0, 2.4, 9.6] as V },
+  overview: { pos: [0, 15.2, 31] as V, target: [0, 3.6, 9.4] as V },
 }
 
 const screenCenter: V = [0, SCREEN.y - 0.15, SCREEN.z]
