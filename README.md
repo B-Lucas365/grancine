@@ -64,7 +64,7 @@ No GranCine você escolhe **dentro da sala**: gira a câmera, vê a numeração 
 ## Estrutura
 
 ```
-api/tmdb/          Função Edge (Vercel) que repassa chamadas ao TMDB com o token do servidor
+api/tmdb.ts        Função Edge (Vercel) que repassa chamadas ao TMDB com o token do servidor
 src/
   pages/           Telas: Home, Poltronas, Bomboniere, Pagamento, Confirmação, Meus ingressos
   components/      UI compartilhada (layout, checkout, ingresso, conta)

@@ -9,8 +9,10 @@ export default async function handler(req: Request) {
   if (req.method !== 'GET') return new Response('Method not allowed', { status: 405 })
   const token = process.env.TMDB_TOKEN ?? ''
   const url = new URL(req.url)
-  const target = new URL(`https://api.themoviedb.org/3${url.pathname.replace(/^\/api\/tmdb/, '')}`)
-  url.searchParams.forEach((v, k) => k !== 'api_key' && target.searchParams.set(k, v))
+  // vercel.json reescreve /api/tmdb/<caminho> para /api/tmdb?__path=<caminho>
+  const path = (url.searchParams.get('__path') ?? '').replace(/[^\w/.-]/g, '')
+  const target = new URL(`https://api.themoviedb.org/3/${path}`)
+  url.searchParams.forEach((v, k) => k !== 'api_key' && k !== '__path' && target.searchParams.set(k, v))
   const isV3Key = token.length > 0 && token.length < 40
   if (isV3Key) target.searchParams.set('api_key', token)
 
