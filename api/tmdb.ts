@@ -21,7 +21,8 @@ export default async function handler(req: Request) {
     status: res.status,
     headers: {
       'content-type': res.headers.get('content-type') ?? 'application/json',
-      'cache-control': 'public, s-maxage=1800, stale-while-revalidate=86400',
+      // só respostas boas ficam no CDN: um erro (ex.: token ainda não configurado) não fica preso no cache
+      'cache-control': res.ok ? 'public, s-maxage=1800, stale-while-revalidate=86400' : 'no-store',
     },
   })
 }
