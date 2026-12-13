@@ -31,7 +31,6 @@ export default function ConfirmedPage() {
     useScene.setState({ focusSeat: firstSeat, mode: 'show' })
     const timers = [
       window.setTimeout(() => scene.setLights(0.06), 2200),
-      window.setTimeout(() => scene.setPlaying(true), 3000),
       window.setTimeout(() => setShowTicket(true), 5200),
     ]
     return () => timers.forEach(clearTimeout)
@@ -58,7 +57,6 @@ export default function ConfirmedPage() {
           occupied={occupied}
           selected={booking.seats}
           palette={film.palette}
-          image={film.screen ?? film.backdrop}
           caption={`${film.title} · ${session.time}`}
           interactive={false}
         />

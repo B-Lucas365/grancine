@@ -29,7 +29,7 @@ export default function SeatsPage() {
   useEffect(() => {
     useScene.getState().resetScene()
     // o filme já aparece na tela da sala enquanto você escolhe (as luzes só apagam depois da compra)
-    useScene.getState().setPlaying(true)
+    useScene.getState().setPlaying(false) // tela só com o letreiro (sem imagem do filme)
     return () => {
       document.body.style.cursor = ''
     }
@@ -64,7 +64,6 @@ export default function SeatsPage() {
           occupied={occupied}
           selected={seats}
           palette={film.palette}
-          image={film.screen ?? film.backdrop}
           caption={`${film.title} · ${session.time}`}
           onSeatClick={onSeatClick}
         />
