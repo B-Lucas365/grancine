@@ -2,7 +2,7 @@ import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { FIRST_ROW_Z, ROOM, ROWS, ROW_DEPTH, ROW_RISE, SCREEN, floorAt, rowZ } from './layout'
+import { AISLE_HALF, FIRST_ROW_Z, ROOM, ROWS, ROW_DEPTH, ROW_RISE, SCREEN, floorAt, rowZ } from './layout'
 import { sceneLevel } from './sceneStore'
 import { coneTexture } from './textures'
 
@@ -29,25 +29,26 @@ const SCONCES = [1.6, 5.4, 9.4, 13.4, 17.4].flatMap((z) =>
 export function Room() {
   const { structure, steps, leds } = useMemo(() => {
     const W = ROOM.halfWidth
-    const P = ROOM.platformHalfWidth
+    const A = AISLE_HALF
     const stepsList: THREE.BufferGeometry[] = []
     const ledList: THREE.BufferGeometry[] = []
 
-    // Plataformas das fileiras (stadium) e escadas laterais em meio-degrau.
+    // Plataformas das fileiras (stadium) dos dois lados e escada central em meio-degrau.
     for (let i = 1; i < ROWS.length; i++) {
       const h = i * ROW_RISE
       const z = rowZ(i)
-      stepsList.push(box(P * 2, h, ROW_DEPTH, 0, h / 2, z))
       for (const side of [-1, 1]) {
-        const cx = side * ((P + W) / 2)
-        const sw = W - P
-        stepsList.push(box(sw, h - ROW_RISE / 2, ROW_DEPTH / 2, cx, (h - ROW_RISE / 2) / 2, z - ROW_DEPTH / 4))
-        stepsList.push(box(sw, h, ROW_DEPTH / 2, cx, h / 2, z + ROW_DEPTH / 4))
-        // LED no bocel de cada degrau
-        ledList.push(box(sw - 0.1, 0.018, 0.03, cx, h - ROW_RISE / 2 + 0.002, z - ROW_DEPTH / 2 + 0.02))
-        ledList.push(box(sw - 0.1, 0.018, 0.03, cx, h + 0.002, z + 0.02))
+        const pw = W - A
+        const px = side * (A + pw / 2)
+        stepsList.push(box(pw, h, ROW_DEPTH, px, h / 2, z))
+        // LED no bocel de cada plataforma
+        ledList.push(box(pw - 0.2, 0.018, 0.03, px, h + 0.002, z - ROW_DEPTH / 2 + 0.02))
       }
-      ledList.push(box(P * 2 - 0.2, 0.018, 0.03, 0, h + 0.002, z - ROW_DEPTH / 2 + 0.02))
+      // escada do corredor: dois degraus por fileira
+      stepsList.push(box(A * 2, h - ROW_RISE / 2, ROW_DEPTH / 2, 0, (h - ROW_RISE / 2) / 2, z - ROW_DEPTH / 4))
+      stepsList.push(box(A * 2, h, ROW_DEPTH / 2, 0, h / 2, z + ROW_DEPTH / 4))
+      ledList.push(box(A * 2 - 0.1, 0.018, 0.03, 0, h - ROW_RISE / 2 + 0.002, z - ROW_DEPTH / 2 + 0.02))
+      ledList.push(box(A * 2 - 0.1, 0.018, 0.03, 0, h + 0.002, z + 0.02))
     }
     // Fundo da sala, atrás da última fileira
     const lastH = (ROWS.length - 1) * ROW_RISE

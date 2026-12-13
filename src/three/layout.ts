@@ -7,10 +7,11 @@ export const SEAT_GAP = 0.95
 export const ROW_DEPTH = 1.4
 export const ROW_RISE = 0.42
 export const FIRST_ROW_Z = 6.5
+/** meia largura do corredor central (a escada fica no meio, poltronas dos dois lados) */
+export const AISLE_HALF = 0.8
 
 export const ROOM = {
   halfWidth: 8,
-  platformHalfWidth: 6.1,
   front: -1,
   back: FIRST_ROW_Z + ROWS.length * ROW_DEPTH + 0.8,
   height: 11,
@@ -29,13 +30,21 @@ export interface SeatInfo {
 export const rowZ = (i: number) => FIRST_ROW_Z + i * ROW_DEPTH
 export const rowY = (i: number) => i * ROW_RISE
 
+/** x da poltrona n (0..11): 6 à esquerda e 6 à direita do corredor central. */
+function seatX(n: number) {
+  const half = SEATS_PER_ROW / 2
+  const side = n < half ? -1 : 1
+  const k = n < half ? half - 1 - n : n - half // 0 = colada no corredor
+  return side * (AISLE_HALF + SEAT_GAP / 2 + 0.05 + k * SEAT_GAP)
+}
+
 export const SEATS: SeatInfo[] = ROWS.flatMap((row, r) =>
   Array.from({ length: SEATS_PER_ROW }, (_, n) => ({
     id: `${row}${n + 1}`,
     row,
     number: n + 1,
     index: r * SEATS_PER_ROW + n,
-    position: [(n - (SEATS_PER_ROW - 1) / 2) * SEAT_GAP, rowY(r), rowZ(r) + 0.12] as [number, number, number],
+    position: [seatX(n), rowY(r), rowZ(r) + 0.12] as [number, number, number],
   })),
 )
 
