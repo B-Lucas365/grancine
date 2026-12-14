@@ -9,7 +9,6 @@ import { stripeTexture } from './textures'
 const SCALE = { P: 0.82, M: 1, G: 1.16 } as const
 export type BucketSize = keyof typeof SCALE
 
-/** O que a vitrine 3D mostra: o balde num tamanho e, nos combos, 1 ou 2 copos. */
 export interface SnackDisplay {
   size: BucketSize
   cups: 0 | 1 | 2
@@ -18,7 +17,6 @@ export interface SnackDisplay {
 const RIM_Y = 1.6
 const RIM_R = 0.86
 
-/** Pipoca: icosaedro deformado com ruído, para cada grão parecer "estourado". */
 function kernelGeometry() {
   const g = new THREE.IcosahedronGeometry(0.11, 1)
   const p = g.attributes.position
@@ -51,7 +49,6 @@ function Bucket({ size, count }: { size: BucketSize; count: number }) {
   const kernelGeo = useMemo(kernelGeometry, [])
   const MAX = 260
 
-  // Monte de pipoca em domo acima da borda.
   useLayoutEffect(() => {
     const rand = seededRandom('heap')
     const o = new THREE.Object3D()
@@ -76,7 +73,6 @@ function Bucket({ size, count }: { size: BucketSize; count: number }) {
     gsap.to(group.current.scale, { x: s, y: s, z: s, duration: 0.9, ease: 'elastic.out(1, 0.6)' })
   }, [size])
 
-  // Mais pipoca no carrinho = monte maior (só muda o count; não recria nada).
   useEffect(() => {
     kernels.current.count = Math.min(MAX, 110 + count * 50)
   }, [count])
@@ -93,7 +89,6 @@ function Bucket({ size, count }: { size: BucketSize; count: number }) {
   )
 }
 
-/** Rótulo do copo: papel claro com faixa vermelha e filete âmbar (cores do GranCine). */
 function cupTexture() {
   const c = document.createElement('canvas')
   c.width = 64
@@ -111,7 +106,6 @@ function cupTexture() {
   return tex
 }
 
-/** Copo de refrigerante com tampa e canudo, montado com tornos (lathe) e cilindros. */
 function Cup({ visible, x, z, delay = 0 }: { visible: boolean; x: number; z: number; delay?: number }) {
   const group = useRef<THREE.Group>(null!)
   const label = useMemo(cupTexture, [])
@@ -142,7 +136,6 @@ function Cup({ visible, x, z, delay = 0 }: { visible: boolean; x: number; z: num
     }
   }, [visible, delay])
 
-  // reposiciona com suavidade quando o combo muda (ex.: de 1 para 2 copos)
   useEffect(() => {
     gsap.to(group.current.position, { x, z, duration: 0.8, ease: 'power3.inOut' })
   }, [x, z])
@@ -152,7 +145,6 @@ function Cup({ visible, x, z, delay = 0 }: { visible: boolean; x: number; z: num
       <mesh geometry={body}>
         <meshStandardMaterial map={label} roughness={0.45} side={THREE.DoubleSide} />
       </mesh>
-      {/* tampa */}
       <mesh position-y={1.09}>
         <cylinderGeometry args={[0.37, 0.36, 0.06, 48]} />
         <meshStandardMaterial color="#f7f4ee" roughness={0.3} />
@@ -161,7 +153,6 @@ function Cup({ visible, x, z, delay = 0 }: { visible: boolean; x: number; z: num
         <cylinderGeometry args={[0.2, 0.3, 0.05, 48]} />
         <meshStandardMaterial color="#efebe4" roughness={0.3} />
       </mesh>
-      {/* canudo */}
       <mesh position={[0.05, 1.42, 0]} rotation-z={-0.18}>
         <cylinderGeometry args={[0.022, 0.022, 0.7, 12]} />
         <meshStandardMaterial color="#b8222b" roughness={0.4} />
@@ -170,11 +161,6 @@ function Cup({ visible, x, z, delay = 0 }: { visible: boolean; x: number; z: num
   )
 }
 
-/**
- * Vitrine: sem combo, o balde fica no centro; com combo, ele desliza para a esquerda
- * e os copos entram à direita. Gira de leve de um lado para o outro (não dá voltas),
- * para a composição continuar legível.
- */
 function Showcase({ display, count }: { display: SnackDisplay; count: number }) {
   const rig = useRef<THREE.Group>(null!)
   const bucketSlot = useRef<THREE.Group>(null!)

@@ -15,10 +15,6 @@ export const STEPS = [
 ] as const
 export type StepSlug = (typeof STEPS)[number]['slug']
 
-/**
- * Sessão + filme da rota atual; garante que o carrinho pertence a essa sessão.
- * status: 'invalid' (sessão/filme não existe), 'loading' ou 'ready'.
- */
 export function useCheckout() {
   const { sessionId } = useParams()
   const session = getSession(sessionId)

@@ -3,7 +3,6 @@ import { Link } from 'react-router'
 import { initials, useAccount } from '../store/account'
 import { Button, Logo } from './ui'
 
-/** Botão do header: "Entrar" ou avatar com menu. */
 export function AccountButton({ compact = false }: { compact?: boolean }) {
   const user = useAccount((s) => s.user)
   const openAuth = useAccount((s) => s.openAuth)
@@ -75,7 +74,6 @@ export function AccountButton({ compact = false }: { compact?: boolean }) {
   )
 }
 
-/** Modal de login/cadastro (demonstração: aceita qualquer e-mail; senha não é armazenada). */
 export function AuthDialog() {
   const open = useAccount((s) => s.authOpen)
   const close = useAccount((s) => s.closeAuth)

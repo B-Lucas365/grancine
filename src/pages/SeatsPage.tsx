@@ -28,8 +28,7 @@ export default function SeatsPage() {
 
   useEffect(() => {
     useScene.getState().resetScene()
-    // o filme já aparece na tela da sala enquanto você escolhe (as luzes só apagam depois da compra)
-    useScene.getState().setPlaying(false) // tela só com o letreiro (sem imagem do filme)
+    useScene.getState().setPlaying(false)
     return () => {
       document.body.style.cursor = ''
     }
@@ -46,7 +45,6 @@ export default function SeatsPage() {
     toastTimer.current = window.setTimeout(() => setToast(null), 2200)
   }
 
-  // Clique marca/desmarca. Com "Vista da tela" ligada, clicar leva você para dentro da poltrona.
   const onSeatClick = (id: string) => {
     if (scene.preview) return scene.focus(id)
     if (occupied.has(id)) return flash('Essa poltrona já foi vendida.')
@@ -69,7 +67,6 @@ export default function SeatsPage() {
         />
       </Suspense>
 
-      {/* Topo: marca, etapas e conta; abaixo, filme + troca de sessão */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 bg-gradient-to-b from-black/90 via-black/60 to-transparent pb-10">
         <div className="pointer-events-auto mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-5 pt-4 sm:px-8">
           <Link viewTransition to="/" className="text-[0.78rem] text-fg" aria-label="GranCine, início">
@@ -108,7 +105,6 @@ export default function SeatsPage() {
         </div>
       )}
 
-      {/* Barra inferior */}
       <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-20 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         {mode === 'overview' && (
           <div className="mx-auto mb-5 flex max-w-[1100px] flex-wrap items-center justify-center gap-2 px-5 sm:justify-between sm:px-8">
@@ -206,7 +202,6 @@ export default function SeatsPage() {
   )
 }
 
-/** Troca de dia e horário sem sair da sala (ao trocar, as poltronas marcadas são liberadas). */
 function SessionPicker({ film, session, onChange }: { film: Film; session: Session; onChange: (id: string) => void }) {
   const days = nextDays(7).filter((d) => sessionsFor(film, d).some((s) => !isPast(s.date, s.time)))
   const times = sessionsFor(film, session.date)

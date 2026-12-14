@@ -2,12 +2,6 @@ import { QueryClient, useQuery } from '@tanstack/react-query'
 import { toISODate } from '../lib/format'
 import { LOCAL_FILMS, paletteFor, type Film, type Rating } from './catalog'
 
-/**
- * Integração com o TMDB. As chamadas vão para /api/tmdb, um proxy (Vite em dev,
- * função serverless em produção) que injeta o token: ele nunca chega ao navegador.
- * Se o TMDB falhar ou não estiver configurado, o site cai no catálogo fictício.
- */
-
 const IMG = 'https://image.tmdb.org/t/p'
 
 export const queryClient = new QueryClient({
@@ -54,17 +48,12 @@ const DETAILS_PARAMS = {
   include_image_language: 'pt,en,null',
 }
 
-/** Trailer no YouTube: prefere oficial e dublado/legendado em português. */
 function pickTrailer(d: Partial<TmdbDetails>) {
   const yt = d.videos?.results.filter((v) => v.site === 'YouTube' && (v.type === 'Trailer' || v.type === 'Teaser')) ?? []
   const score = (v: (typeof yt)[number]) => (v.iso_639_1 === 'pt' ? 4 : 0) + (v.type === 'Trailer' ? 2 : 0) + (v.official ? 1 : 0)
   return yt.sort((a, b) => score(b) - score(a))[0]?.key
 }
 
-/**
- * Imagem para a tela da sala: prefere backdrops "sem idioma" (cena pura, sem título ou letreiro),
- * os mais votados e em alta resolução. Sem nenhum, usa o backdrop padrão.
- */
 function pickScreen(d: Partial<TmdbDetails>, fallback: string | null) {
   const clean = (d.images?.backdrops ?? [])
     .filter((b) => b.iso_639_1 === null && b.width >= 1280)
@@ -73,7 +62,6 @@ function pickScreen(d: Partial<TmdbDetails>, fallback: string | null) {
   return path ? `${IMG}/w1280${path}` : undefined
 }
 
-/** Logotipo do título (PNG transparente), como nos apps de streaming. */
 function pickLogo(d: Partial<TmdbDetails>) {
   const logos = d.images?.logos ?? []
   const best = logos.find((l) => l.iso_639_1 === 'pt') ?? logos.find((l) => l.iso_639_1 === 'en') ?? logos[0]
@@ -122,11 +110,6 @@ export interface NowPlaying {
   films: Film[]
 }
 
-/**
- * Em cartaz no Brasil, já com detalhes (duração, classificação, trailer, logo) dos 12 primeiros.
- * Em caso de falha, lança erro (não devolve o catálogo fictício como se fosse sucesso), para o
- * React Query tentar de novo e o fallback nunca ficar "preso" no cache.
- */
 async function fetchNowPlaying(): Promise<NowPlaying> {
   const [list, names] = await Promise.all([tmdb<{ results: TmdbMovie[] }>('/movie/now_playing', { region: 'BR', page: '1' }), getGenres()])
   const base = list.results
@@ -145,7 +128,6 @@ async function fetchNowPlaying(): Promise<NowPlaying> {
   return { source: 'tmdb', films }
 }
 
-/** Próximas estreias no Brasil (ainda sem venda). */
 async function fetchUpcoming(): Promise<Film[]> {
   try {
     const [list, names] = await Promise.all([tmdb<{ results: TmdbMovie[] }>('/movie/upcoming', { region: 'BR', page: '1' }), getGenres()])
@@ -176,7 +158,6 @@ export function useNowPlaying() {
     queryFn: fetchNowPlaying,
     retry: 3,
     retryDelay: (n) => Math.min(1000 * 2 ** n, 8000),
-    // enquanto o TMDB estiver fora, continua tentando em segundo plano e ao voltar para a aba
     refetchInterval: (query) => (query.state.status === 'error' ? 20_000 : false),
     refetchOnWindowFocus: (query) => query.state.status === 'error',
   })
@@ -193,7 +174,6 @@ export function useFilm(id: string | undefined) {
     queryKey: ['film', id],
     queryFn: () => fetchFilm(id!),
     enabled: !!id,
-    // mostra na hora o que já veio da lista "em cartaz" enquanto busca os detalhes
     placeholderData: () => queryClient.getQueryData<NowPlaying>(['now-playing'])?.films.find((f) => f.id === id),
   })
 }

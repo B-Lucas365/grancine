@@ -21,7 +21,6 @@ function merge(list: THREE.BufferGeometry[]) {
 const LED = new THREE.Color('#ffb36b')
 const SCONCE = new THREE.Color('#ffc58a')
 
-/** Posições das arandelas nas paredes laterais. */
 const SCONCES = [1.6, 5.4, 9.4, 13.4, 17.4].flatMap((z) =>
   [-1, 1].map((side) => ({ side, z, y: floorAt(z) + 3.6 })),
 )
@@ -33,7 +32,6 @@ export function Room() {
     const stepsList: THREE.BufferGeometry[] = []
     const ledList: THREE.BufferGeometry[] = []
 
-    // Plataformas das fileiras (stadium) dos dois lados e escada central em meio-degrau.
     for (let i = 1; i < ROWS.length; i++) {
       const h = i * ROW_RISE
       const z = rowZ(i)
@@ -41,21 +39,17 @@ export function Room() {
         const pw = W - A
         const px = side * (A + pw / 2)
         stepsList.push(box(pw, h, ROW_DEPTH, px, h / 2, z))
-        // LED no bocel de cada plataforma
         ledList.push(box(pw - 0.2, 0.018, 0.03, px, h + 0.002, z - ROW_DEPTH / 2 + 0.02))
       }
-      // escada do corredor: dois degraus por fileira
       stepsList.push(box(A * 2, h - ROW_RISE / 2, ROW_DEPTH / 2, 0, (h - ROW_RISE / 2) / 2, z - ROW_DEPTH / 4))
       stepsList.push(box(A * 2, h, ROW_DEPTH / 2, 0, h / 2, z + ROW_DEPTH / 4))
       ledList.push(box(A * 2 - 0.1, 0.018, 0.03, 0, h - ROW_RISE / 2 + 0.002, z - ROW_DEPTH / 2 + 0.02))
       ledList.push(box(A * 2 - 0.1, 0.018, 0.03, 0, h + 0.002, z + 0.02))
     }
-    // Fundo da sala, atrás da última fileira
     const lastH = (ROWS.length - 1) * ROW_RISE
     const backDepth = ROOM.back - (rowZ(ROWS.length - 1) + ROW_DEPTH / 2)
     stepsList.push(box(W * 2, lastH, backDepth, 0, lastH / 2, ROOM.back - backDepth / 2))
 
-    // Corrimãos inclinados nas paredes, com fita de LED por baixo
     const z0 = FIRST_ROW_Z - ROW_DEPTH / 2
     const z1 = rowZ(ROWS.length - 1) + ROW_DEPTH / 2
     const len = Math.hypot(z1 - z0, lastH)
@@ -72,15 +66,12 @@ export function Room() {
       ledList.push(strip)
     }
 
-    // Aletas verticais nas paredes
     for (let z = ROOM.front + 1.6; z < ROOM.back; z += 2) {
       for (const side of [-1, 1]) {
         struct.push(box(0.22, ROOM.height, 0.14, side * (W - 0.11), ROOM.height / 2, z + 1.6))
       }
     }
-    // Corpo das arandelas
     for (const s of SCONCES) struct.push(box(0.08, 0.36, 0.16, s.side * (W - 0.04), s.y, s.z))
-    // Moldura e máscara da tela
     struct.push(box(SCREEN.width + 0.6, SCREEN.height + 0.6, 0.1, 0, SCREEN.y, SCREEN.z - 0.06))
 
     return { structure: merge(struct), steps: merge(stepsList), leds: merge(ledList) }
@@ -97,7 +88,6 @@ export function Room() {
 
   return (
     <group>
-      {/* Piso frontal e degraus */}
       <mesh position={[0, 0, (ROOM.front + FIRST_ROW_Z) / 2]} rotation-x={-Math.PI / 2}>
         <planeGeometry args={[W * 2, FIRST_ROW_Z - ROOM.front + ROW_DEPTH]} />
         <meshStandardMaterial color="#1b1517" roughness={0.95} />
@@ -106,7 +96,6 @@ export function Room() {
         <meshStandardMaterial color="#201a1c" roughness={0.92} />
       </mesh>
 
-      {/* Paredes, teto e parede da tela */}
       <mesh position={[-W, ROOM.height / 2, midZ]} rotation-y={Math.PI / 2}>
         <planeGeometry args={[L, ROOM.height]} />
         <meshStandardMaterial color="#2a2324" roughness={0.85} />
@@ -127,7 +116,6 @@ export function Room() {
         <planeGeometry args={[W * 2, ROOM.height]} />
         <meshStandardMaterial color="#141112" roughness={1} />
       </mesh>
-      {/* Janela da cabine de projeção */}
       <mesh position={[0, ROOM.height - 1.6, ROOM.back - 0.02]} rotation-y={Math.PI}>
         <planeGeometry args={[0.9, 0.5]} />
         <meshBasicMaterial color="#fff2dc" toneMapped={false} />
@@ -145,7 +133,6 @@ export function Room() {
   )
 }
 
-/** Fachos de luz das arandelas: planos aditivos instanciados (1 draw call), sem custo de iluminação real. */
 function SconceGlows() {
   const ref = useRef<THREE.InstancedMesh>(null!)
   const map = useMemo(coneTexture, [])

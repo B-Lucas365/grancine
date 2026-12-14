@@ -12,14 +12,12 @@ const CATEGORIES: SnackCategory[] = ['Pipoca', 'Combos', 'Bebidas', 'Doces']
 const DEFAULT_DISPLAY: SnackDisplay = { size: 'M', cups: 0 }
 
 const displayOf = (s: Snack | undefined): SnackDisplay => (s?.size ? { size: s.size, cups: s.cups ?? 0 } : DEFAULT_DISPLAY)
-/** primeiro item de pipoca/combo já no carrinho (ao voltar para esta etapa) */
 const firstShown = (cart: Record<string, number>) => SNACKS.find((s) => s.size && cart[s.id])?.id ?? null
 
 export default function SnacksPage() {
   const ctx = useCheckout()
   const navigate = useNavigate()
   const { seats, snacks, setSnack } = useBooking()
-  // a vitrine só muda quando o cliente ADICIONA um item (nada de hover)
   const [shown, setShown] = useState<string | null>(() => firstShown(useBooking.getState().snacks))
   if (ctx.status === 'invalid') return <Navigate to="/" replace />
   if (ctx.status === 'loading') return <PageLoader />

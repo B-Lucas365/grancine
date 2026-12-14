@@ -5,7 +5,6 @@ export type Motif = 'orb' | 'rails' | 'waves' | 'orbit' | 'eclipse' | 'gears'
 export type Format = 'Legendado' | 'Dublado'
 export type Palette = [string, string, string]
 
-/** Modelo único de filme, venha ele do TMDB ou do catálogo fictício local. */
 export interface Film {
   id: string
   title: string
@@ -17,24 +16,15 @@ export interface Film {
   year?: number
   director?: string
   cast: string[]
-  /** URL completa do pôster (TMDB) */
   poster?: string
-  /** URL completa da imagem de fundo (TMDB) */
   backdrop?: string
-  /** fundo em resolução original, para o destaque da home */
   backdropHd?: string
-  /** imagem para a tela da sala 3D: cena do filme sem texto (título/logos) */
   screen?: string
-  /** logotipo do título em PNG transparente */
   logo?: string
-  /** chave do vídeo no YouTube */
   trailer?: string
-  /** nota média do público no TMDB (0–10) */
   score?: number
   releaseDate?: string
-  /** [fundo, médio, destaque] usado na arte gerada e na luz da tela */
   palette: Palette
-  /** arte SVG gerada quando não há pôster */
   motif?: Motif
   times?: string[]
 }
@@ -65,7 +55,6 @@ export const PALETTES: Palette[] = [
 
 export const paletteFor = (id: string) => PALETTES[Math.floor(seededRandom(id)() * PALETTES.length)]
 
-/** Catálogo fictício: usado quando o TMDB não está configurado ou não responde. */
 export const LOCAL_FILMS: Film[] = [
   {
     id: 'horizonte-de-vidro',
@@ -174,15 +163,12 @@ export const RATING_COLORS: Record<Rating, string> = {
   '18': '#111111',
 }
 
-/* ----------------------------- sessões ----------------------------- */
-
 const TIME_POOL = ['11:20', '13:00', '13:50', '15:10', '16:30', '17:40', '18:50', '19:30', '20:40', '21:20', '22:30', '23:15']
 
 export function nextDays(n: number, from = new Date()): string[] {
   return Array.from({ length: n }, (_, i) => toISODate(new Date(from.getFullYear(), from.getMonth(), from.getDate() + i)))
 }
 
-/** Grade de horários determinística por filme: a mesma em qualquer visita. */
 function timesFor(film: Film) {
   if (film.times) return film.times
   const rand = seededRandom(`times-${film.id}`)
@@ -208,7 +194,6 @@ export function sessionsFor(film: Film, date: string): Session[] {
   })
 }
 
-/** Próxima sessão que ainda não começou, nos próximos 7 dias. */
 export function nextSession(film: Film): Session | undefined {
   for (const d of nextDays(7)) {
     const s = sessionsFor(film, d).find((x) => !isPast(x.date, x.time))
@@ -230,13 +215,9 @@ export function getSession(id: string | undefined): Session | undefined {
   }
 }
 
-/* ----------------------------- preços ------------------------------ */
-
 export const TICKET_PRICES = { inteira: 48, meia: 24 } as const
 export type TicketKind = keyof typeof TICKET_PRICES
 export const MAX_SEATS = 8
-
-/* --------------------------- bomboniere ---------------------------- */
 
 export type SnackCategory = 'Pipoca' | 'Combos' | 'Bebidas' | 'Doces'
 
@@ -246,9 +227,7 @@ export interface Snack {
   description: string
   price: number
   category: SnackCategory
-  /** tamanho da pipoca, usado no balde 3D */
   size?: 'P' | 'M' | 'G'
-  /** combos: quantos copos aparecem na vitrine 3D */
   cups?: 1 | 2
 }
 

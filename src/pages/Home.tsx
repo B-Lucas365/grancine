@@ -21,7 +21,6 @@ export default function Home() {
 
       <NextSessions films={films} loading={isLoading} />
 
-      {/* EM CARTAZ */}
       <Section id="em-cartaz" className="scroll-mt-16 pt-20 pb-8">
         <SectionTitle eyebrow="Em cartaz" title="Todos os filmes desta semana.">
           {data?.source === 'local' && (
@@ -55,11 +54,8 @@ function SectionTitle({ eyebrow, title, children }: { eyebrow: string; title: st
   )
 }
 
-/* ------------------------------ destaque ------------------------------ */
-
 const SLIDE_MS = 8000
 
-/** Carrossel de destaques (estilo app de streaming): fundo em tela, logo do título e miniaturas com progresso. */
 function Featured({ films, onTrailer }: { films: Film[]; onTrailer: (f: Film) => void }) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -147,7 +143,6 @@ function Featured({ films, onTrailer }: { films: Film[]; onTrailer: (f: Film) =>
           </div>
         </div>
 
-        {/* miniaturas */}
         <div className="mt-10 hidden gap-3 md:flex md:justify-end" role="tablist" aria-label="Escolher destaque">
           {films.map((f, i) => (
             <button
@@ -178,8 +173,6 @@ function Featured({ films, onTrailer }: { films: Film[]; onTrailer: (f: Film) =>
     </section>
   )
 }
-
-/* -------------------------- próximas sessões -------------------------- */
 
 function NextSessions({ films, loading }: { films: Film[]; loading: boolean }) {
   const days = nextDays(2)
@@ -222,9 +215,6 @@ function NextSessions({ films, loading }: { films: Film[]; loading: boolean }) {
   )
 }
 
-/* ------------------------------ cartões ------------------------------ */
-
-/** Imagem horizontal real do filme (backdrop do TMDB); sem ela, a arte gerada. */
 function Backdrop({ film, className = '', hd = false }: { film: Film; className?: string; hd?: boolean }) {
   return (
     <div className={`relative aspect-video overflow-hidden bg-elevated ${className}`}>
@@ -237,7 +227,6 @@ function Backdrop({ film, className = '', hd = false }: { film: Film; className?
   )
 }
 
-/** Cartão do filme com o backdrop real e o logo/nome do título; clicar leva direto às poltronas da próxima sessão. */
 function FilmCard({ film, onTrailer }: { film: Film; onTrailer: (f: Film) => void }) {
   const next = nextSession(film)
   const today = nextDays(1)[0]
@@ -292,12 +281,9 @@ function FilmCard({ film, onTrailer }: { film: Film; onTrailer: (f: Film) => voi
   )
 }
 
-/* ------------------------------ em breve ------------------------------ */
-
 function Upcoming() {
   const { data: all } = useUpcoming()
   const { data: playing } = useNowPlaying()
-  // o TMDB às vezes lista a mesma estreia nas duas listas: aqui só entra o que ainda não está à venda
   const showing = new Set(playing?.films.map((f) => f.id))
   const data = all?.filter((f) => !showing.has(f.id))
   if (!data || data.length === 0) return null
@@ -317,7 +303,6 @@ function Upcoming() {
   )
 }
 
-/** Faixa com rolagem horizontal e setas no desktop. */
 function Rail({ children, className = '' }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
   const scroll = (dir: number) => ref.current?.scrollBy({ left: dir * ref.current.clientWidth * 0.8, behavior: 'smooth' })
@@ -336,8 +321,6 @@ function Rail({ children, className = '' }: { children: ReactNode; className?: s
     </div>
   )
 }
-
-/* ------------------------------ trailer ------------------------------ */
 
 function TrailerModal({ film, onClose }: { film: Film | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -382,8 +365,6 @@ const PlayIcon = () => (
     <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
   </svg>
 )
-
-/* --------------------------- sala e bomboniere --------------------------- */
 
 function RoomSection() {
   const ref = useRef<HTMLElement>(null)

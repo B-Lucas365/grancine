@@ -33,7 +33,6 @@ export default function Theater({ occupied, selected, palette, caption, image, i
     >
       <color attach="background" args={['#050404']} />
       <fog attach="fog" args={['#050404', 34, 70]} />
-      {/* Baixa a resolução sozinho se o FPS cair (celulares, notebooks sem GPU dedicada). */}
       <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(1.75)} />
       <AdaptiveDpr pixelated={false} />
 

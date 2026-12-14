@@ -118,11 +118,6 @@
   }
 }
 
-/* ---------------------------------------------------------------------------
-   Transições entre telas (View Transitions API, ligada nos <Link viewTransition>).
-   A página que sai some com leve zoom/desfoque e a nova sobe suavemente.
-   Os cabeçalhos têm nome próprio e ficam parados durante a troca.
---------------------------------------------------------------------------- */
 ::view-transition-old(root) {
   animation: vt-out 0.32s var(--ease-apple) both;
 }
@@ -149,7 +144,6 @@
   }
 }
 
-/* Entrada dos blocos de cada etapa (funciona também sem View Transitions) */
 @utility enter {
   animation: fade-up 0.7s var(--ease-apple) both;
 }

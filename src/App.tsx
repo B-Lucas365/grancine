@@ -9,7 +9,6 @@ import { nextSession } from './data/catalog'
 import { queryClient, useFilm } from './data/tmdb'
 import Home from './pages/Home'
 
-// Páginas com 3D ficam em chunks separados: a home carrega sem baixar o three.js.
 const SeatsPage = lazy(() => import('./pages/SeatsPage'))
 const SnacksPage = lazy(() => import('./pages/SnacksPage'))
 const PaymentPage = lazy(() => import('./pages/PaymentPage'))
@@ -26,7 +25,6 @@ function NotFound() {
   )
 }
 
-/** /filme/:id → direto para as poltronas da próxima sessão (link compartilhável). */
 function FilmRedirect() {
   const { id } = useParams()
   const film = useFilm(id)
@@ -36,17 +34,11 @@ function FilmRedirect() {
   return <Navigate to={next ? `/compra/${next.id}/assentos` : '/'} replace />
 }
 
-/** A etapa "ingressos" foi incorporada ao pagamento; links antigos vão para a bomboniere. */
 function LegacyTickets() {
   const { sessionId } = useParams()
   return <Navigate to={`/compra/${sessionId}/bomboniere`} replace />
 }
 
-/**
- * Erro numa rota (ex.: o servidor caiu e o pedaço da página não baixou).
- * Em vez da tela vermelha padrão, um aviso no estilo do site com "Tentar de novo".
- * O carrinho fica no sessionStorage, então recarregar não perde a compra.
- */
 function RouteError() {
   const error = useRouteError()
   if (isRouteErrorResponse(error) && error.status === 404) return <NotFound />

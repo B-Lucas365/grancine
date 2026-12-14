@@ -31,10 +31,6 @@ interface AccountState {
   closeAuth: () => void
 }
 
-/**
- * Conta de demonstração: nada sai deste navegador e a senha nunca é guardada.
- * A interface (login → ingressos salvos) está pronta para trocar por um backend real.
- */
 export const useAccount = create<AccountState>()(
   persist(
     (set, get) => ({

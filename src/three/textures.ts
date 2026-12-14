@@ -7,12 +7,11 @@ function canvas(w: number, h: number) {
   return [c, c.getContext('2d')!] as const
 }
 
-/** Cone de luz (tipo arandela) desenhado uma única vez: a ponta fica embaixo e abre para cima. */
 export function coneTexture() {
   const [c, ctx] = canvas(128, 256)
   const img = ctx.createImageData(128, 256)
   for (let y = 0; y < 256; y++) {
-    const t = 1 - y / 255 // 0 na ponta (embaixo), 1 no topo
+    const t = 1 - y / 255
     const spread = 0.08 + t * 0.9
     const fall = Math.pow(1 - t, 1.6) * (0.25 + 0.75 * Math.min(1, t * 12))
     for (let x = 0; x < 128; x++) {
@@ -42,7 +41,6 @@ export function radialTexture(inner = 'rgba(255,255,255,1)', size = 256) {
   return tex
 }
 
-/** Texto exibido na tela enquanto o filme não começa. */
 export function screenTitleTexture(cinema: string, line: string) {
   const [c, ctx] = canvas(2048, 858)
   ctx.clearRect(0, 0, c.width, c.height)

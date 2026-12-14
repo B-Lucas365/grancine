@@ -13,7 +13,6 @@ interface Props {
   total: number
 }
 
-/** Ingresso em papel com canhoto destacável e QR code real (aponta para o código da reserva). */
 export function Ticket({ title, date, time, room, sessionId, seats, code, total }: Props) {
   const [qr, setQr] = useState<string>()
   useEffect(() => {
@@ -55,7 +54,6 @@ export function Ticket({ title, date, time, room, sessionId, seats, code, total 
           <p className="text-lg font-semibold tabular-nums">{brl(total)}</p>
         </div>
       </div>
-      {/* canhoto */}
       <div className="relative flex w-[132px] shrink-0 flex-col items-center justify-center gap-2 border-l-2 border-dashed border-black/15 p-4 sm:w-[150px]">
         <span className="absolute -top-3 -left-3 h-6 w-6 rounded-full bg-black" />
         <span className="absolute -bottom-3 -left-3 h-6 w-6 rounded-full bg-black" />

@@ -77,7 +77,6 @@ export function Footer() {
   )
 }
 
-/** Rola até a âncora (#em-cartaz etc.) também ao navegar entre rotas. */
 function HashScroll() {
   const { hash, key } = useLocation()
   useEffect(() => {

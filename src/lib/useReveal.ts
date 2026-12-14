@@ -4,10 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-/**
- * Anima a entrada dos elementos marcados com [data-reveal] dentro do container,
- * conforme entram na tela. Respeita prefers-reduced-motion.
- */
 export function useReveal(scope: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     if (!scope.current) return

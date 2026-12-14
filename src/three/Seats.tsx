@@ -7,7 +7,6 @@ import { SEATS } from './layout'
 import { useScene } from './sceneStore'
 
 const COLORS = {
-  // disponíveis mais claras, ocupadas bem apagadas: a leitura da sala fica imediata
   available: new THREE.Color('#a3303f'),
   hover: new THREE.Color('#e0566a'),
   occupied: new THREE.Color('#151213'),
@@ -16,9 +15,7 @@ const COLORS = {
 
 type Vec3 = [number, number, number]
 
-/** Cada peça recebe uma cor de vértice: multiplica a cor da instância (estofado claro, base escura). */
 function part(source: THREE.BufferGeometry, tint: number, pos: Vec3, rotX = 0) {
-  // RoundedBoxGeometry não é indexada; o cilindro é. Para unir, todas precisam ser iguais.
   const geo = source.index ? source.toNonIndexed() : source
   if (rotX) geo.rotateX(rotX)
   geo.translate(...pos)
@@ -27,7 +24,6 @@ function part(source: THREE.BufferGeometry, tint: number, pos: Vec3, rotX = 0) {
   return geo
 }
 
-/** Poltrona reclinável procedural: várias peças unidas numa geometria só (1 draw call para a sala inteira). */
 function buildRecliner() {
   const lean = 0.2
   const parts = [
@@ -92,7 +88,6 @@ export function Seats({ occupied, selected, interactive, onSeatClick }: Props) {
     mesh.current.computeBoundingSphere()
   }, [colors, dummy])
 
-  // Cores e "salto" da poltrona interpolados por frame; só envia à GPU quando algo muda.
   useFrame((_, dt) => {
     const k = 1 - Math.exp(-dt * 9)
     let dirtyColor = false
@@ -129,7 +124,6 @@ export function Seats({ occupied, selected, interactive, onSeatClick }: Props) {
   return (
     <group>
       <instancedMesh ref={mesh} args={[geometry, material, SEATS.length]} frustumCulled={false} />
-      {/* Malha invisível de caixas simples para o raycast: muito mais barata que testar a poltrona detalhada. */}
       <instancedMesh
         ref={hitMesh}
         args={[undefined, undefined, SEATS.length]}

@@ -1,13 +1,11 @@
 import { seededRandom } from '../lib/format'
 
-/** Planta da sala (unidades em metros). A tela fica em z≈-0.9 e as fileiras sobem em +z. */
 export const ROWS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'] as const
 export const SEATS_PER_ROW = 12
 export const SEAT_GAP = 0.95
 export const ROW_DEPTH = 1.4
 export const ROW_RISE = 0.42
 export const FIRST_ROW_Z = 6.5
-/** meia largura do corredor central (a escada fica no meio, poltronas dos dois lados) */
 export const AISLE_HALF = 0.8
 
 export const ROOM = {
@@ -30,11 +28,10 @@ export interface SeatInfo {
 export const rowZ = (i: number) => FIRST_ROW_Z + i * ROW_DEPTH
 export const rowY = (i: number) => i * ROW_RISE
 
-/** x da poltrona n (0..11): 6 à esquerda e 6 à direita do corredor central. */
 function seatX(n: number) {
   const half = SEATS_PER_ROW / 2
   const side = n < half ? -1 : 1
-  const k = n < half ? half - 1 - n : n - half // 0 = colada no corredor
+  const k = n < half ? half - 1 - n : n - half
   return side * (AISLE_HALF + SEAT_GAP / 2 + 0.05 + k * SEAT_GAP)
 }
 
@@ -50,16 +47,11 @@ export const SEATS: SeatInfo[] = ROWS.flatMap((row, r) =>
 
 export const SEAT_BY_ID = new Map(SEATS.map((s) => [s.id, s]))
 
-/** Altura do piso em um ponto z da sala (degraus). */
 export function floorAt(z: number) {
   const i = Math.floor((z - (FIRST_ROW_Z - ROW_DEPTH / 2)) / ROW_DEPTH)
   return Math.max(0, Math.min(ROWS.length - 1, i)) * ROW_RISE
 }
 
-/**
- * Ocupação simulada e determinística por sessão: o centro e o fundo enchem
- * primeiro, como numa sala de verdade.
- */
 export function occupiedSeats(sessionId: string): Set<string> {
   const rand = seededRandom(sessionId)
   const fill = 0.22 + rand() * 0.25

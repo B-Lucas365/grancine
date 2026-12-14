@@ -10,10 +10,6 @@ import { useScene } from '../three/sceneStore'
 
 const Theater = lazy(() => import('../three/Theater'))
 
-/**
- * Final do fluxo (como no vídeo de referência): a câmera volta para a poltrona,
- * as luzes apagam, o filme começa na tela e o ingresso aparece sobre ela.
- */
 export default function ConfirmedPage() {
   const ctx = useCheckout()
   const navigate = useNavigate()

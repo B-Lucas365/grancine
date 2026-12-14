@@ -13,7 +13,6 @@ const METHODS = [
   { id: 'wallet', label: 'Carteira digital', hint: 'Pague com o celular.' },
 ] as const
 
-/** Pagamento simulado: este projeto é de portfólio e não coleta nenhum dado de pagamento. */
 export default function PaymentPage() {
   const ctx = useCheckout()
   const navigate = useNavigate()
@@ -113,7 +112,6 @@ export default function PaymentPage() {
   )
 }
 
-/** Inteira ou meia para cada poltrona marcada (antes era uma etapa separada). */
 function TicketTypes() {
   const { seats, meia, setMeia } = useBooking()
   const inteira = seats.length - meia

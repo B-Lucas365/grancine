@@ -2,7 +2,6 @@ import { useId } from 'react'
 import type { Film, Motif } from '../data/catalog'
 import { RatingBadge } from './RatingBadge'
 
-/** Arte gerada em SVG a partir da paleta e do motivo do filme: zero imagens para baixar. */
 export function MotifArt({ motif, palette, className, wide = false }: { motif: Motif; palette: Film['palette']; className?: string; wide?: boolean }) {
   const uid = useId().replace(/:/g, '')
   const [bg, mid, hi] = palette

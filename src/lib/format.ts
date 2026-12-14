@@ -26,14 +26,12 @@ export const formatDateLong = (iso: string) =>
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-/** "Dom, 13 dez" */
 export const formatDateShort = (iso: string) => {
   const d = parseISODate(iso)
   const wd = d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')
   return `${cap(wd)}, ${formatDayMonth(iso)}`
 }
 
-/** "13 dez" */
 export const formatDayMonth = (iso: string) =>
   parseISODate(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace(/\./g, '').replace(' de ', ' ')
 
@@ -46,7 +44,6 @@ export function isPast(date: string, time: string) {
   return d.getTime() < Date.now()
 }
 
-/** Gerador pseudoaleatório determinístico (mulberry32) a partir de uma string. */
 export function seededRandom(seed: string) {
   let h = 1779033703 ^ seed.length
   for (let i = 0; i < seed.length; i++) {

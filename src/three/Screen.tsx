@@ -5,7 +5,7 @@ import { SCREEN } from './layout'
 import { sceneLevel, useScene } from './sceneStore'
 import { radialTexture, screenTitleTexture } from './textures'
 
-const vertex = /* glsl */ `
+const vertex = `
   varying vec2 vUv;
   void main() {
     vUv = uv;
@@ -13,11 +13,7 @@ const vertex = /* glsl */ `
   }
 `
 
-/**
- * Tela: em repouso mostra a marca do cinema; quando o filme "começa",
- * vira um campo de cor animado (fbm) com a paleta do filme, grão e letterbox.
- */
-const fragment = /* glsl */ `
+const fragment = `
   precision highp float;
   varying vec2 vUv;
   uniform float uTime;
@@ -47,12 +43,10 @@ const fragment = /* glsl */ `
     vec2 uv = vUv;
     vec2 c = (uv - 0.5) * vec2(2.39, 1.0);
 
-    // repouso: tela clara com vinheta suave e o logotipo
     vec3 idle = vec3(0.78, 0.76, 0.72) * (0.55 + 0.45 * smoothstep(1.5, 0.1, length(c * vec2(0.55, 1.0))));
     float title = texture2D(uTitle, uv).a;
     idle = mix(idle, vec3(0.06, 0.055, 0.05), title * 0.92);
 
-    // "filme": formas lentas como uma paisagem fora de foco
     float t = uTime;
     vec2 q = vec2(fbm(uv * 2.2 + vec2(t * 0.03, 0.0)), fbm(uv * 2.2 + vec2(5.2, t * 0.025)));
     float n = fbm(uv * vec2(3.2, 1.8) + q * 1.6 + vec2(t * 0.02, -t * 0.015));
@@ -65,7 +59,6 @@ const fragment = /* glsl */ `
     film += (hash(uv * vec2(1931.0, 811.0) + fract(t * 7.0)) - 0.5) * 0.07;
     float flicker = 0.97 + 0.03 * sin(t * 37.0);
 
-    // imagem do filme (backdrop do TMDB) em "cover" no formato 2.39:1, com zoom lento (Ken Burns)
     if (uHasImage > 0.5) {
       vec2 iuv = uv - 0.5;
       iuv.y *= uImageAspect / 2.39;
@@ -75,7 +68,6 @@ const fragment = /* glsl */ `
       flicker = 1.0;
     }
 
-    // filme com imagem ainda carregando: segura o letreiro em vez de mostrar a animação abstrata
     vec3 col = mix(idle, film * flicker, uPlay * (1.0 - uWaiting));
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
@@ -92,7 +84,6 @@ interface Props {
 export function Screen({ palette, caption, image }: Props) {
   const title = useMemo(() => screenTitleTexture('GranCine', caption), [caption])
   const halo = useMemo(() => radialTexture('rgba(255,236,210,1)'), [])
-  // O material é criado aqui (e não via JSX) para os uniforms serem exatamente os que o useFrame atualiza.
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -116,8 +107,6 @@ export function Screen({ palette, caption, image }: Props) {
   const uniforms = material.uniforms
   useEffect(() => () => material.dispose(), [material])
 
-  // carrega a imagem do filme sem bloquear a cena; enquanto isso a tela mostra o letreiro.
-  // Se falhar, cai na animação procedural.
   useEffect(() => {
     uniforms.uHasImage.value = 0
     uniforms.uWaiting.value = image ? 1 : 0
@@ -166,7 +155,6 @@ export function Screen({ palette, caption, image }: Props) {
       <mesh material={material}>
         <planeGeometry args={[SCREEN.width, SCREEN.height]} />
       </mesh>
-      {/* Halo que finge o "bloom" da tela sem pós-processamento */}
       <mesh position-z={0.05} scale={[SCREEN.width * 1.7, SCREEN.height * 2.4, 1]}>
         <planeGeometry />
         <meshBasicMaterial

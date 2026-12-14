@@ -38,7 +38,6 @@ export function CameraRig() {
   const modeRef = useRef<SceneMode>(mode)
   modeRef.current = mode
 
-  // Arrastar: na visão geral orbita a sala; na poltrona, olha ao redor.
   useEffect(() => {
     let down = false
     let lx = 0
@@ -78,7 +77,6 @@ export function CameraRig() {
     }
   }, [dom])
 
-  // Coreografia de câmera para cada modo.
   useEffect(() => {
     const p = pos.current
     const t = target.current
@@ -129,7 +127,6 @@ export function CameraRig() {
     const py = state.pointer.y
 
     if (m === 'overview' || m === 'intro' || m === 'focus') {
-      // orbita ao redor do alvo + parallax sutil do mouse
       const rel = tmp.current.copy(pos.current).sub(target.current)
       if (m === 'overview') rel.multiplyScalar(l.zoom)
       rel.applyAxisAngle(THREE.Object3D.DEFAULT_UP, l.yaw + (m === 'overview' ? px * 0.04 : 0))
@@ -137,7 +134,6 @@ export function CameraRig() {
       if (m === 'overview') camera.position.y += py * 0.4
       camera.lookAt(target.current)
     } else {
-      // na poltrona: a câmera fica parada e o olhar gira
       camera.position.copy(pos.current)
       const d = dir.current.copy(target.current).sub(pos.current)
       const len = d.length()

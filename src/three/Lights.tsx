@@ -32,7 +32,6 @@ export function Lights({ palette }: { palette: [string, string, string] }) {
     screenLight.current.color.copy(idle).lerp(film, sceneLevel.screen)
     screenLight.current.intensity = 2.2 + 1.2 * (1 - sceneLevel.screen) * L
 
-    // luz âmbar sobre a poltrona em foco
     const seat = focusSeat ? SEAT_BY_ID.get(focusSeat) : null
     const want = seat && (mode === 'focus' || mode === 'pov') ? 6 : 0
     if (seat) seatLight.current.position.set(seat.position[0], seat.position[1] + 2.4, seat.position[2] - 0.6)
@@ -60,7 +59,6 @@ export function Lights({ palette }: { palette: [string, string, string] }) {
       />
       <pointLight ref={seatLight} color="#ffb257" distance={5} decay={2} intensity={0} />
 
-      {/* Ambiente gerado localmente (sem baixar HDRI): dá reflexo ao couro das poltronas. */}
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={2.5} color="#fff2e0" position={[0, 4, -10]} scale={[14, 6, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#ffb47a" position={[-9, 4, 6]} rotation-y={Math.PI / 2} scale={[20, 1, 1]} />

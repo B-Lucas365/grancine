@@ -7,7 +7,6 @@ import { useScene } from './sceneStore'
 const CELL_W = 128
 const CELL_H = 64
 
-/** Atlas com todos os números (A1…J12) num único canvas: 1 textura, 1 draw call. */
 function labelAtlas() {
   const c = document.createElement('canvas')
   c.width = CELL_W * SEATS_PER_ROW
@@ -34,7 +33,7 @@ function labelAtlas() {
   return tex
 }
 
-const vertex = /* glsl */ `
+const vertex = `
   attribute vec2 aCell;
   attribute vec3 aTint;
   attribute float aAlpha;
@@ -49,7 +48,7 @@ const vertex = /* glsl */ `
     gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0);
   }
 `
-const fragment = /* glsl */ `
+const fragment = `
   uniform sampler2D uMap;
   uniform float uFade;
   varying vec2 vUv;
@@ -62,7 +61,6 @@ const fragment = /* glsl */ `
   }
 `
 
-/** Plaquinhas com o número de cada poltrona, presas atrás do encosto de cabeça e inclinadas para a câmera. */
 export function SeatLabels({ occupied, selected }: { occupied: Set<string>; selected: string[] }) {
   const mesh = useRef<THREE.InstancedMesh>(null!)
   const map = useMemo(labelAtlas, [])
@@ -91,7 +89,6 @@ export function SeatLabels({ occupied, selected }: { occupied: Set<string>; sele
   )
 
   useLayoutEffect(() => {
-    // camada 1: aparece na câmera principal, mas não na prévia da poltrona
     mesh.current.layers.set(1)
     const o = new THREE.Object3D()
     SEATS.forEach((s, i) => {
@@ -103,7 +100,6 @@ export function SeatLabels({ occupied, selected }: { occupied: Set<string>; sele
     mesh.current.instanceMatrix.needsUpdate = true
   }, [])
 
-  // ocupadas bem apagadas, disponíveis claras, as suas em âmbar
   useEffect(() => {
     const tint = geometry.getAttribute('aTint') as THREE.InstancedBufferAttribute
     const alpha = geometry.getAttribute('aAlpha') as THREE.InstancedBufferAttribute
