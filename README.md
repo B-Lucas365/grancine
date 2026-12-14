@@ -81,7 +81,7 @@ Requisitos: Node 20+ e pnpm.
 
 ```bash
 pnpm install
-cp .env.example .env.local   # cole seu token do TMDB (opcional)
+echo "TMDB_TOKEN=seu_token" > .env.local   # opcional
 pnpm dev
 ```
 

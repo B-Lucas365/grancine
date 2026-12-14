@@ -26,7 +26,7 @@ dist-ssr
 # Variáveis de ambiente (chaves nunca vão para o git)
 .env
 .env.*
-!.env.example
+*.env
 
 # Vercel
 .vercel
